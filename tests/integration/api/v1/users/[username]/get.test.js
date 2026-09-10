@@ -28,8 +28,7 @@ describe("GET /api/v1/users/[username]", () => {
         id: response2Body.id,
         username: "MesmoCase",
         email: "mesmoCase@example.com",
-
-        features: [],
+        features: ["read:activation_token"],
         password: response2Body.password,
         created_at: response2Body.created_at,
         updated_at: response2Body.updated_at,
@@ -59,8 +58,7 @@ describe("GET /api/v1/users/[username]", () => {
         id: response2Body.id,
         username: "caseDiferente",
         email: "case.diferente@example.com",
-
-        features: [],
+        features: ["read:activation_token"],
         password: response2Body.password,
         created_at: response2Body.created_at,
         updated_at: response2Body.updated_at,
