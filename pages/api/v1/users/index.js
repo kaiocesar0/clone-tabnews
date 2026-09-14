@@ -1,6 +1,7 @@
 import { createRouter } from "next-connect";
 import controller from "infra/controller";
 import user from "models/user.js";
+import activation from "models/activation.js";
 
 const router = createRouter();
 
@@ -12,6 +13,8 @@ async function postHandler(request, response) {
   const userInputValues = request.body;
 
   const newUser = await user.create(userInputValues);
+
+  await activation.sendEmailToUser(newUser);
 
   return response.status(201).json(newUser);
 }

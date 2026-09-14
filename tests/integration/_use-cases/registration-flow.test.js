@@ -39,7 +39,14 @@ describe("Use case: Registration Flow (all successful)", () => {
     });
   });
 
-  test("Receive activation email", async () => {});
+  test("Receive activation email", async () => {
+    const lastEmail = await orchestrator.getLastEmail();
+
+    expect(lastEmail.sender).toBe("<contato@fintab.com.br>");
+    expect(lastEmail.recipients[0]).toBe("<registrationflow@example.com>");
+    expect(lastEmail.subject).toBe("Ative seu cadastro no FinTab");
+    expect(lastEmail.text).toContain("RegistrationFlow");
+  });
 
   test("Activate account", async () => {});
 
