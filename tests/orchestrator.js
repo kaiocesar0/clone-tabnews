@@ -87,6 +87,10 @@ async function getLastEmail() {
   return lastEmailItem;
 }
 
+function extractUUID(text) {
+  const match = text.match(/[0-9a-fA-F-]{36}/);
+  return match ? match[0] : null;
+}
 const orchestrator = {
   waitForAllServices: waitForAllServices,
   clearDatabase: clearDatabase,
@@ -95,6 +99,7 @@ const orchestrator = {
   createSession: createSession,
   deleteAllEmails: deleteAllEmails,
   getLastEmail: getLastEmail,
+  extractUUID: extractUUID,
 };
 
 export default orchestrator;

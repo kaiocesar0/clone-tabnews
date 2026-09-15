@@ -1,6 +1,7 @@
 import email from "infra/email.js";
 import database from "infra/database.js";
 import webserver from "infra/webserver.js";
+import notFoundError from "infra/errors";
 
 const EXPIRATIONIN_MILLISECONDS = 60 * 1000 * 15; // 15 minutos
 
@@ -25,21 +26,38 @@ async function create(userId) {
   }
 }
 
-async function findOneByUserId(userId) {
-  const results = await database.query({
-    text: `
-      SELECT 
-        * 
-      FROM 
-        user_activation_tokens 
-      WHERE 
-        user_id = $1
-      LIMIT
-        1
-    `,
-    values: [userId],
-  });
-  return results.rows[0];
+async function findOneValidById(tokenId) {
+  const activationTokenObject = await runSelectQuery(tokenId);
+
+  return activationTokenObject;
+
+  async function runSelectQuery(tokenId) {
+    const results = await database.query({
+      text: `
+        SELECT 
+          * 
+        FROM 
+          user_activation_tokens 
+        WHERE 
+          id = $1 
+          AND used_at IS NULL 
+          AND expires_at > NOW()
+        LIMIT
+          1
+      `,
+      values: [tokenId],
+    });
+
+    if (results.rowCount === 0) {
+      throw new notFoundError({
+        message:
+          "O token de ativação utilizado não foi encontrado no sistema ou expirou.",
+        action: "Faça um novo cadastro.",
+      });
+    }
+
+    return results.rows[0];
+  }
 }
 
 async function sendEmailToUser(user, activationToken) {
@@ -57,7 +75,7 @@ Equipe FinTab`,
 
 const activation = {
   create,
-  findOneByUserId,
+  findOneValidById,
   sendEmailToUser,
 };
 
