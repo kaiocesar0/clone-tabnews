@@ -1,7 +1,6 @@
 import { createRouter } from "next-connect";
 import controller from "infra/controller";
 import authentication from "models/authentication.js";
-import sessions from "models/session.js";
 import session from "models/session.js";
 
 const router = createRouter();
@@ -19,7 +18,7 @@ async function postHandler(request, response) {
     userInputValues.password,
   );
 
-  const newSession = await sessions.create(authenticatedUser.id);
+  const newSession = await session.create(authenticatedUser.id);
 
   await controller.setSessionCookie(response, newSession.token);
 
@@ -29,7 +28,7 @@ async function postHandler(request, response) {
 async function deleteHandler(request, response) {
   const sessionToken = request.cookies.session_id;
 
-  const sessionObject = await sessions.findOneValidByToken(sessionToken);
+  const sessionObject = await session.findOneValidByToken(sessionToken);
   const expiredSession = await session.expiredById(sessionObject.id);
 
   await controller.clearSessionCookie(response);
