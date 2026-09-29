@@ -105,7 +105,7 @@ function canRequest(feature) {
 
     throw new ForbiddenError({
       message: "Você não tem permissão para fazer esta requisição",
-      feature: feature,
+      required_feature: feature,
     });
   };
 }
