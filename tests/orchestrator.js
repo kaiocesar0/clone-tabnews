@@ -4,6 +4,7 @@ import database from "infra/database.js";
 import migrator from "models/migrator";
 import user from "models/user";
 import sessions from "models/session";
+import activation from "models/activation";
 
 const emailHTTPURL = `http://${process.env.EMAIL_HTTP_HOST}:${process.env.EMAIL_HTTP_PORT}`;
 
@@ -91,6 +92,11 @@ function extractUUID(text) {
   const match = text.match(/[0-9a-fA-F-]{36}/);
   return match ? match[0] : null;
 }
+
+async function activateUser(inactiveUser) {
+  return await activation.activateUserByUserId(inactiveUser.id);
+}
+
 const orchestrator = {
   waitForAllServices: waitForAllServices,
   clearDatabase: clearDatabase,
@@ -100,6 +106,7 @@ const orchestrator = {
   deleteAllEmails: deleteAllEmails,
   getLastEmail: getLastEmail,
   extractUUID: extractUUID,
+  activateUser: activateUser,
 };
 
 export default orchestrator;

@@ -25,7 +25,7 @@ describe("Use case: Registration Flow (all successful)", () => {
         body: JSON.stringify({
           username: "RegistrationFlow",
           email: "registrationflow@example.com",
-          password: "RegistrationFlow",
+          password: "RegistrationFlowPassword",
         }),
       },
     );
@@ -62,8 +62,6 @@ describe("Use case: Registration Flow (all successful)", () => {
     const activationTokenObject =
       await activation.findOneValidById(activationTokenId);
 
-    console.log(activationTokenObject);
-
     expect(activationTokenObject.user_id).toBe(createUserResponseBody.id);
     expect(activationTokenObject.used_at).toBe(null);
   });
@@ -85,7 +83,27 @@ describe("Use case: Registration Flow (all successful)", () => {
     const activateduser = await user.findOneByUsername("RegistrationFlow");
     expect(activateduser.features).toEqual(["create:session"]);
   });
-  test("Login", async () => {});
+  test("Login", async () => {
+    const createSessionsResponse = await fetch(
+      "http://localhost:3000/api/v1/sessions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: "registrationflow@example.com",
+          password: "RegistrationFlowPassword",
+        }),
+      },
+    );
+
+    expect(createSessionsResponse.status).toBe(201);
+
+    const createSessionsResponseBody = await createSessionsResponse.json();
+
+    expect(createSessionsResponseBody.user_id).toBe(createUserResponseBody.id);
+  });
 
   test("Get user information", async () => {});
 });
