@@ -84,6 +84,7 @@ describe("Use case: Registration Flow (all successful)", () => {
     const activateduser = await user.findOneByUsername("RegistrationFlow");
     expect(activateduser.features).toEqual(["create:session", "read:session"]);
   });
+
   test("Login", async () => {
     const createSessionsResponse = await fetch(
       "http://localhost:3000/api/v1/sessions",

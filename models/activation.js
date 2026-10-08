@@ -1,13 +1,14 @@
 import email from "infra/email.js";
 import database from "infra/database.js";
 import webserver from "infra/webserver.js";
-import notFoundError from "infra/errors";
+import { NotFoundError, ForbiddenError } from "infra/errors";
 import user from "models/user.js";
+import authorization from "models/authorization.js";
 
-const EXPIRATIONIN_MILLISECONDS = 60 * 1000 * 15; // 15 minutos
+const EXPIRATION_IN_MILLISECONDS = 60 * 1000 * 15; // 15 minutos
 
 async function create(userId) {
-  const expiresAt = new Date(Date.now() + EXPIRATIONIN_MILLISECONDS);
+  const expiresAt = new Date(Date.now() + EXPIRATION_IN_MILLISECONDS);
   const newToken = await runInsertQuery(userId, expiresAt);
   return newToken;
 
@@ -50,7 +51,7 @@ async function findOneValidById(tokenId) {
     });
 
     if (results.rowCount === 0) {
-      throw new notFoundError({
+      throw new NotFoundError({
         message:
           "O token de ativação utilizado não foi encontrado no sistema ou expirou.",
         action: "Faça um novo cadastro.",
@@ -85,6 +86,14 @@ async function markTokenAsUsed(activationTokenId) {
 }
 
 async function activateUserByUserId(userId) {
+  const userTokenActivate = await user.findOneById(userId);
+
+  if (!authorization.can(userTokenActivate, "read:activation_token")) {
+    throw new ForbiddenError({
+      message: "Você não pode mais utilizar tokens de ativação",
+      action: "Entre em contato com o suporte.",
+    });
+  }
   const activatedUser = await user.setFeatures(userId, [
     "create:session",
     "read:session",
@@ -111,6 +120,7 @@ const activation = {
   markTokenAsUsed,
   activateUserByUserId,
   sendEmailToUser,
+  EXPIRATION_IN_MILLISECONDS,
 };
 
 export default activation;
