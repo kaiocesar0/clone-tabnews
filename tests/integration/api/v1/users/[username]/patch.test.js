@@ -111,6 +111,48 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
     });
 
+    test("With 'userB' targeting 'userA'", async () => {
+      // Criação do Usuario 1
+      const createdUserA = await orchestrator.createUser({
+        username: "userA",
+      });
+      const activationUserA = await orchestrator.activateUser(createdUserA);
+      await orchestrator.createSession(activationUserA.id);
+
+      // Criação do Usuario 2
+      const createdUserB = await orchestrator.createUser({ username: "userB" });
+
+      const activationUserB = await orchestrator.activateUser(createdUserB);
+      const sessionObjectB = await orchestrator.createSession(
+        activationUserB.id,
+      );
+
+      // Requisição para atualizar o username do Usuario 2 para o username do Usuario 1
+      const response = await fetch("http://localhost:3000/api/v1/users/userA", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `session_id=${sessionObjectB.token}`,
+        },
+        body: JSON.stringify({
+          username: "userA",
+        }),
+      });
+
+      // Verificação do status da resposta
+      expect(response.status).toBe(403);
+
+      const responseBody = await response.json();
+
+      // Verificação do corpo da resposta
+      expect(responseBody).toEqual({
+        action: "Verifique se você possui a permissão de atualizar o usuário.",
+        message: "Você não tem permissão para atualizar este usuário.",
+        name: "ForbiddenError",
+        statusCode: 403,
+      });
+    });
+
     test("With duplicated 'email'", async () => {
       const createdUser1 = await orchestrator.createUser({
         email: "email1@example.com",
