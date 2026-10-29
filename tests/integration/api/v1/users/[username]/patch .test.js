@@ -11,11 +11,50 @@ beforeAll(async () => {
 
 describe("PATCH /api/v1/users/[username]", () => {
   describe("Anonymous user", () => {
+    test("With unique 'username'", async () => {
+      await orchestrator.createUser({
+        username: "uniqueUserAnonymous1",
+      });
+
+      const response = await fetch(
+        "http://localhost:3000/api/v1/users/uniqueUserAnonymous1",
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username: "uniqueUserAnonymous2",
+          }),
+        },
+      );
+
+      expect(response.status).toBe(403);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual({
+        action: "Verifique se o usuário possui a feature update:user",
+        message: "Você não tem permissão para fazer esta requisição",
+        name: "ForbiddenError",
+        required_feature: "update:user",
+        statusCode: 403,
+      });
+    });
+  });
+  describe("Default user", () => {
     test("With nonexistent 'username'", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activationUser = await orchestrator.activateUser(createdUser);
+      const sessionObject = await orchestrator.createSession(activationUser.id);
+
       const response = await fetch(
         "http://localhost:3000/api/v1/users/usuarioInexistente",
         {
           method: "PATCH",
+          headers: {
+            Cookie: `session_id=${sessionObject.token}`,
+          },
         },
       );
 
@@ -31,28 +70,39 @@ describe("PATCH /api/v1/users/[username]", () => {
     });
 
     test("With duplicated 'username'", async () => {
-      await orchestrator.createUser({
+      // Criação do Usuario 1
+      const createdUser1 = await orchestrator.createUser({
         username: "user1",
       });
+      const activationUser1 = await orchestrator.activateUser(createdUser1);
+      await orchestrator.createSession(activationUser1.id);
 
-      await orchestrator.createUser({
-        username: "user2",
-      });
+      // Criação do Usuario 2
+      const createdUser2 = await orchestrator.createUser({ username: "user2" });
 
+      const activationUser2 = await orchestrator.activateUser(createdUser2);
+      const sessionObject2 = await orchestrator.createSession(
+        activationUser2.id,
+      );
+
+      // Requisição para atualizar o username do Usuario 2 para o username do Usuario 1
       const response = await fetch("http://localhost:3000/api/v1/users/user2", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          Cookie: `session_id=${sessionObject2.token}`,
         },
         body: JSON.stringify({
           username: "user1",
         }),
       });
 
+      // Verificação do status da resposta
       expect(response.status).toBe(400);
 
       const responseBody = await response.json();
 
+      // Verificação do corpo da resposta
       expect(responseBody).toEqual({
         name: "ValidationError",
         message: "O username informado já está sendo utilizado.",
@@ -70,12 +120,18 @@ describe("PATCH /api/v1/users/[username]", () => {
         email: "email2@example.com",
       });
 
+      const activationUser2 = await orchestrator.activateUser(createdUser2);
+      const sessionObject2 = await orchestrator.createSession(
+        activationUser2.id,
+      );
+
       const response = await fetch(
         `http://localhost:3000/api/v1/users/${createdUser2.username}`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject2.token}`,
           },
           body: JSON.stringify({
             email: createdUser1.email,
@@ -96,9 +152,11 @@ describe("PATCH /api/v1/users/[username]", () => {
     });
 
     test("With unique 'username'", async () => {
-      await orchestrator.createUser({
+      const createdUser = await orchestrator.createUser({
         username: "uniqueUser1",
       });
+      const activationUser = await orchestrator.activateUser(createdUser);
+      const sessionObject = await orchestrator.createSession(activationUser.id);
 
       const response = await fetch(
         "http://localhost:3000/api/v1/users/uniqueUser1",
@@ -106,6 +164,7 @@ describe("PATCH /api/v1/users/[username]", () => {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
           },
           body: JSON.stringify({
             username: "uniqueUser2",
@@ -121,7 +180,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         id: responseBody.id,
         username: "uniqueUser2",
         email: responseBody.email,
-        features: ["read:activation_token"],
+        features: ["create:session", "read:session", "update:user"],
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
@@ -138,6 +197,8 @@ describe("PATCH /api/v1/users/[username]", () => {
       const createdUser = await orchestrator.createUser({
         email: "uniqueEmail1@example.com",
       });
+      const activationUser = await orchestrator.activateUser(createdUser);
+      const sessionObject = await orchestrator.createSession(activationUser.id);
 
       const response = await fetch(
         `http://localhost:3000/api/v1/users/${createdUser.username}`,
@@ -145,6 +206,7 @@ describe("PATCH /api/v1/users/[username]", () => {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
           },
           body: JSON.stringify({
             email: "uniqueEmail2@example.com",
@@ -160,7 +222,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         id: responseBody.id,
         username: responseBody.username,
         email: "uniqueEmail2@example.com",
-        features: ["read:activation_token"],
+        features: ["create:session", "read:session", "update:user"],
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
@@ -176,6 +238,8 @@ describe("PATCH /api/v1/users/[username]", () => {
       const createdUser = await orchestrator.createUser({
         password: "newPassword1",
       });
+      const activationUser = await orchestrator.activateUser(createdUser);
+      const sessionObject = await orchestrator.createSession(activationUser.id);
 
       const response = await fetch(
         `http://localhost:3000/api/v1/users/${createdUser.username}`,
@@ -183,6 +247,7 @@ describe("PATCH /api/v1/users/[username]", () => {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
           },
           body: JSON.stringify({
             password: "newPassword2",
@@ -198,7 +263,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         id: responseBody.id,
         username: createdUser.username,
         email: createdUser.email,
-        features: ["read:activation_token"],
+        features: ["create:session", "read:session", "update:user"],
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,

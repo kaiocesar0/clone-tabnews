@@ -82,7 +82,11 @@ describe("Use case: Registration Flow (all successful)", () => {
     expect(Date.parse(activationResponseBody.used_at)).not.toBeNaN();
 
     const activateduser = await user.findOneByUsername("RegistrationFlow");
-    expect(activateduser.features).toEqual(["create:session", "read:session"]);
+    expect(activateduser.features).toEqual([
+      "create:session",
+      "read:session",
+      "update:user",
+    ]);
   });
 
   test("Login", async () => {
