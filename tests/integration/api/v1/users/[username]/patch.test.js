@@ -42,6 +42,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
     });
   });
+
   describe("Default user", () => {
     test("With nonexistent 'username'", async () => {
       const createdUser = await orchestrator.createUser();
@@ -330,6 +331,63 @@ describe("PATCH /api/v1/users/[username]", () => {
         userInDatabase.password,
       );
       expect(incorrectPasswordMatch).toBe(false);
+    });
+  });
+
+  describe("Privileged user", () => {
+    test("With `update:user:others` targeting `defaultUser`", async () => {
+      // Criação do Usuário Privilegiado
+      const privilegedUser = await orchestrator.createUser();
+      const activationPrivilegedUser =
+        await orchestrator.activateUser(privilegedUser);
+
+      await orchestrator.addFeaturesToUser(privilegedUser, [
+        "update:user:others",
+      ]);
+
+      const privilegedUserSession = await orchestrator.createSession(
+        activationPrivilegedUser.id,
+      );
+
+      // Criação do Usuário Padrão
+      const defaultUser = await orchestrator.createUser();
+
+      // Requisição para atualizar o username do Usuário Padrão para o username do Usuário Privilegiado
+      const response = await fetch(
+        `http://localhost:3000/api/v1/users/${defaultUser.username}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `session_id=${privilegedUserSession.token}`,
+          },
+          body: JSON.stringify({
+            username: "AlteradoPorPrivilegedUser",
+          }),
+        },
+      );
+
+      // Verificação do status da resposta
+      expect(response.status).toBe(200);
+
+      const responseBody = await response.json();
+
+      // Verificação do corpo da resposta
+      expect(responseBody).toEqual({
+        id: defaultUser.id,
+        username: "AlteradoPorPrivilegedUser",
+        email: defaultUser.email,
+        features: defaultUser.features,
+        password: defaultUser.password,
+        created_at: responseBody.created_at,
+        updated_at: responseBody.updated_at,
+      });
+
+      expect(uuidVersion(responseBody.id)).toBe(4);
+      expect(Date.parse(responseBody.created_at)).not.toBeNaN();
+      expect(Date.parse(responseBody.updated_at)).not.toBeNaN();
+
+      expect(responseBody.updated_at > responseBody.created_at).toBe(true);
     });
   });
 });

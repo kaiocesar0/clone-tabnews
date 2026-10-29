@@ -97,6 +97,11 @@ async function activateUser(inactiveUser) {
   return await activation.activateUserByUserId(inactiveUser.id);
 }
 
+async function addFeaturesToUser(userObject, features) {
+  const updateUser = await user.addFeatures(userObject.id, features);
+  return updateUser;
+}
+
 const orchestrator = {
   waitForAllServices: waitForAllServices,
   clearDatabase: clearDatabase,
@@ -107,6 +112,7 @@ const orchestrator = {
   getLastEmail: getLastEmail,
   extractUUID: extractUUID,
   activateUser: activateUser,
+  addFeaturesToUser: addFeaturesToUser,
 };
 
 export default orchestrator;
