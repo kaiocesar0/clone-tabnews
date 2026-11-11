@@ -40,10 +40,10 @@ describe("Use case: Registration Flow (all successful)", () => {
       username: "RegistrationFlow",
       email: "registrationflow@example.com",
       features: ["read:activation_token"],
-      password: createUserResponseBody.password,
       created_at: createUserResponseBody.created_at,
       updated_at: createUserResponseBody.updated_at,
     });
+    expect(createUserResponseBody).not.toHaveProperty("password");
   });
 
   test("Receive activation email", async () => {

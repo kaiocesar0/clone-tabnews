@@ -32,7 +32,6 @@ describe("POST /api/v1/users", () => {
         username: "kaiocabral",
         email: "kaiocabral@example.com",
         features: ["read:activation_token"],
-        password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
       });
@@ -40,6 +39,7 @@ describe("POST /api/v1/users", () => {
       expect(uuidVersion(responseBody.id)).toBe(4);
       expect(Date.parse(responseBody.created_at)).not.toBeNaN();
       expect(Date.parse(responseBody.updated_at)).not.toBeNaN();
+      expect(responseBody).not.toHaveProperty("password");
 
       const userInDatabase = await user.findOneByUsername("kaiocabral");
 
