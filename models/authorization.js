@@ -1,4 +1,32 @@
+import { InternalServerError } from "infra/errors.js";
+
+const avaliableFeatures = [
+  //user
+  "create:user",
+  "read:user",
+  "read:user:self",
+  "update:user",
+  "update:user:others",
+
+  //session
+  "create:session",
+  "read:session",
+  "update:session",
+  "read:activation_token",
+
+  //migration
+  "read:migration",
+  "create:migration",
+
+  //status
+  "read:status",
+  "read:status:all",
+];
+
 function can(user, feature, resource) {
+  validateUser(user);
+  validateFeature(feature);
+
   let authorized = false;
 
   if (user.features.includes(feature)) {
@@ -17,6 +45,10 @@ function can(user, feature, resource) {
 }
 
 function filterOutput(user, feature, resource) {
+  validateUser(user);
+  validateFeature(feature);
+  validateResource(resource);
+
   const output = {};
   if (feature === "read:user") {
     output.id = resource.id;
@@ -100,9 +132,39 @@ function filterOutput(user, feature, resource) {
 
   return output;
 }
+
+function validateUser(user) {
+  if (!user || !user.features) {
+    throw new InternalServerError({
+      cause: "É necessário fornecer `user` no model `authorization`.",
+    });
+  }
+}
+
+function validateFeature(feature) {
+  if (!feature || !avaliableFeatures.includes(feature)) {
+    throw new InternalServerError({
+      cause:
+        "É necessário fornecer uma `feature` válido no model `authorization`.",
+    });
+  }
+}
+
+function validateResource(resource) {
+  if (!resource) {
+    throw new InternalServerError({
+      cause:
+        "É necessário fornecer uma `resource` em `filterOutput` no model `authorization`.",
+    });
+  }
+}
+
 const autorization = {
   can,
   filterOutput,
+  validateUser,
+  validateFeature,
+  validateResource,
 };
 
 export default autorization;
