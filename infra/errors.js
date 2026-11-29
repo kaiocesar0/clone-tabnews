@@ -117,8 +117,7 @@ export class ForbiddenError extends Error {
     });
     this.name = "ForbiddenError";
     this.action =
-      action ||
-      `Verifique se o usuário possui a feature ${required_feature}`;
+      action || `Verifique se o usuário possui a feature ${required_feature}`;
     this.required_feature = required_feature;
     this.statusCode = 403;
   }

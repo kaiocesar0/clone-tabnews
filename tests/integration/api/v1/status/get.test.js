@@ -27,9 +27,7 @@ describe("GET /api/v1/status", () => {
     test("Retrieving current system status with version", async () => {
       const privilegedUser = await orchestrator.createUser();
       await orchestrator.activateUser(privilegedUser);
-      await orchestrator.addFeaturesToUser(privilegedUser, [
-        "read:status:all",
-      ]);
+      await orchestrator.addFeaturesToUser(privilegedUser, ["read:status:all"]);
       const sessionObject = await orchestrator.createSession(privilegedUser.id);
 
       const response = await fetch("http://localhost:3000/api/v1/status", {
