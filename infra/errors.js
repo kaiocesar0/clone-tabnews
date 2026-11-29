@@ -110,3 +110,24 @@ export class UnauthorizedError extends Error {
     };
   }
 }
+export class ForbiddenError extends Error {
+  constructor({ cause, message, action, required_feature }) {
+    super(message || "Acesso não autorizado.", {
+      cause,
+    });
+    this.name = "ForbiddenError";
+    this.action =
+      action || `Verifique se o usuário possui a feature ${required_feature}`;
+    this.required_feature = required_feature;
+    this.statusCode = 403;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      statusCode: this.statusCode,
+      required_feature: this.required_feature,
+    };
+  }
+}
