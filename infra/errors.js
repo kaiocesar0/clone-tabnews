@@ -18,12 +18,13 @@ export class InternalServerError extends Error {
 }
 
 export class ServicesError extends Error {
-  constructor({ cause, message }) {
+  constructor({ cause, message, action, context }) {
     super(message || "Serviço indisponível no momento.", {
       cause,
     });
     this.name = "ServicesError";
-    this.action = "Verifique se o serviço está disponível.";
+    this.action = action || "Verifique se o serviço está disponível.";
+    this.context = context;
     this.statusCode = 503;
   }
   toJSON() {
@@ -31,6 +32,7 @@ export class ServicesError extends Error {
       name: this.name,
       message: this.message,
       action: this.action,
+      context: this.context,
       statusCode: this.statusCode,
     };
   }
@@ -107,6 +109,27 @@ export class UnauthorizedError extends Error {
       message: this.message,
       action: this.action,
       statusCode: this.statusCode,
+    };
+  }
+}
+export class ForbiddenError extends Error {
+  constructor({ cause, message, action, required_feature }) {
+    super(message || "Acesso não autorizado.", {
+      cause,
+    });
+    this.name = "ForbiddenError";
+    this.action =
+      action || `Verifique se o usuário possui a feature ${required_feature}`;
+    this.required_feature = required_feature;
+    this.statusCode = 403;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      statusCode: this.statusCode,
+      required_feature: this.required_feature,
     };
   }
 }

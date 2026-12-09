@@ -1,12 +1,14 @@
 import { createRouter } from "next-connect";
 import controller from "infra/controller";
 import authentication from "models/authentication.js";
-import sessions from "models/session.js";
 import session from "models/session.js";
+import authorization from "models/authorization.js";
+import { ForbiddenError } from "infra/errors.js";
 
 const router = createRouter();
 
-router.post(postHandler);
+router.use(controller.injectAnonymousOrUser);
+router.post(controller.canRequest("create:session"), postHandler);
 router.delete(deleteHandler);
 
 export default router.handler(controller.errorHandlers);
@@ -19,20 +21,39 @@ async function postHandler(request, response) {
     userInputValues.password,
   );
 
-  const newSession = await sessions.create(authenticatedUser.id);
+  if (!authorization.can(authenticatedUser, "create:session")) {
+    throw new ForbiddenError({
+      message: "Você não tem permissão para fazer login.",
+      action: "Contate o suporte caso você acredite que isso seja um erro.",
+    });
+  }
+
+  const newSession = await session.create(authenticatedUser.id);
 
   await controller.setSessionCookie(response, newSession.token);
 
-  return response.status(201).json(newSession);
+  const secureOutputValues = authorization.filterOutput(
+    authenticatedUser,
+    "create:session",
+    newSession,
+  );
+
+  return response.status(201).json(secureOutputValues);
 }
 
 async function deleteHandler(request, response) {
   const sessionToken = request.cookies.session_id;
 
-  const sessionObject = await sessions.findOneValidByToken(sessionToken);
+  const sessionObject = await session.findOneValidByToken(sessionToken);
   const expiredSession = await session.expiredById(sessionObject.id);
 
   await controller.clearSessionCookie(response);
 
-  return response.status(200).json(expiredSession);
+  const secureOutputValues = authorization.filterOutput(
+    request.context.user,
+    "read:session",
+    expiredSession,
+  );
+
+  return response.status(200).json(secureOutputValues);
 }

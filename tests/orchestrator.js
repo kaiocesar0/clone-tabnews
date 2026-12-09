@@ -4,6 +4,7 @@ import database from "infra/database.js";
 import migrator from "models/migrator";
 import user from "models/user";
 import sessions from "models/session";
+import activation from "models/activation";
 
 const emailHTTPURL = `http://${process.env.EMAIL_HTTP_HOST}:${process.env.EMAIL_HTTP_PORT}`;
 
@@ -49,7 +50,7 @@ async function runPendingMigrations() {
   await migrator.runPendingMigrations();
 }
 
-async function createUser(userObject) {
+async function createUser(userObject = {}) {
   return await user.create({
     username:
       userObject.username || faker.internet.username().replace(/[_.-]/g, ""),
@@ -72,6 +73,11 @@ async function getLastEmail() {
   const emailListResponse = await fetch(`${emailHTTPURL}/messages`);
   const emailListBody = await emailListResponse.json();
   const lastEmailItem = emailListBody.pop();
+
+  if (!lastEmailItem) {
+    throw Error("No email found");
+  }
+
   const emailTextResponse = await fetch(
     `${emailHTTPURL}/messages/${lastEmailItem.id}.plain`,
   );
@@ -82,6 +88,20 @@ async function getLastEmail() {
   return lastEmailItem;
 }
 
+function extractUUID(text) {
+  const match = text.match(/[0-9a-fA-F-]{36}/);
+  return match ? match[0] : null;
+}
+
+async function activateUser(inactiveUser) {
+  return await activation.activateUserByUserId(inactiveUser.id);
+}
+
+async function addFeaturesToUser(userObject, features) {
+  const updateUser = await user.addFeatures(userObject.id, features);
+  return updateUser;
+}
+
 const orchestrator = {
   waitForAllServices: waitForAllServices,
   clearDatabase: clearDatabase,
@@ -90,6 +110,9 @@ const orchestrator = {
   createSession: createSession,
   deleteAllEmails: deleteAllEmails,
   getLastEmail: getLastEmail,
+  extractUUID: extractUUID,
+  activateUser: activateUser,
+  addFeaturesToUser: addFeaturesToUser,
 };
 
 export default orchestrator;
