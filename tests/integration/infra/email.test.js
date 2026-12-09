@@ -10,14 +10,14 @@ describe("infra/email.js", () => {
     await orchestrator.deleteAllEmails();
 
     await email.send({
-      from: "FinTab <contato@fintab.com.br>",
+      from: "FinTab <clone-tabnews@souzadevx.com.br>",
       to: "contato@curso.com",
       subject: "Teste de assunto",
       text: "Teste de corpo.",
     });
 
     await email.send({
-      from: "FinTab <contato@fintab.com.br>",
+      from: "FinTab <clone-tabnews@souzadevx.com.br>",
       to: "contato@curso.com",
       subject: "Último email enviado",
       text: "Corpo do último email enviado.",
@@ -25,7 +25,7 @@ describe("infra/email.js", () => {
 
     const lastEmail = await orchestrator.getLastEmail();
 
-    expect(lastEmail.sender).toBe("<contato@fintab.com.br>");
+    expect(lastEmail.sender).toBe("<clone-tabnews@souzadevx.com.br>");
     expect(lastEmail.recipients[0]).toBe("<contato@curso.com>");
     expect(lastEmail.subject).toBe("Último email enviado");
     expect(lastEmail.text.trim()).toBe("Corpo do último email enviado.");
