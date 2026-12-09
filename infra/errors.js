@@ -18,12 +18,13 @@ export class InternalServerError extends Error {
 }
 
 export class ServicesError extends Error {
-  constructor({ cause, message }) {
+  constructor({ cause, message, action, context }) {
     super(message || "Serviço indisponível no momento.", {
       cause,
     });
     this.name = "ServicesError";
-    this.action = "Verifique se o serviço está disponível.";
+    this.action = action || "Verifique se o serviço está disponível.";
+    this.context = context;
     this.statusCode = 503;
   }
   toJSON() {
@@ -31,6 +32,7 @@ export class ServicesError extends Error {
       name: this.name,
       message: this.message,
       action: this.action,
+      context: this.context,
       statusCode: this.statusCode,
     };
   }
