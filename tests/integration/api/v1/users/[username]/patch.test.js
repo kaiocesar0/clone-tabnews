@@ -48,7 +48,7 @@ describe("PATCH /api/v1/users/[username]", () => {
     test("With nonexistent `username`", async () => {
       const createdUser = await orchestrator.createUser();
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/usuarioInexistente`,
@@ -77,15 +77,13 @@ describe("PATCH /api/v1/users/[username]", () => {
         username: "user1",
       });
       const activationUser1 = await orchestrator.activateUser(createdUser1);
-      await orchestrator.createSession(activationUser1.id);
+      await orchestrator.createSession(activationUser1);
 
       // Criação do Usuario 2
       const createdUser2 = await orchestrator.createUser({ username: "user2" });
 
       const activationUser2 = await orchestrator.activateUser(createdUser2);
-      const sessionObject2 = await orchestrator.createSession(
-        activationUser2.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activationUser2);
 
       // Requisição para atualizar o username do Usuario 2 para o username do Usuario 1
       const response = await fetch(`${webserver.origin}/api/v1/users/user2`, {
@@ -119,15 +117,13 @@ describe("PATCH /api/v1/users/[username]", () => {
         username: "userA",
       });
       const activationUserA = await orchestrator.activateUser(createdUserA);
-      await orchestrator.createSession(activationUserA.id);
+      await orchestrator.createSession(activationUserA);
 
       // Criação do Usuario 2
       const createdUserB = await orchestrator.createUser({ username: "userB" });
 
       const activationUserB = await orchestrator.activateUser(createdUserB);
-      const sessionObjectB = await orchestrator.createSession(
-        activationUserB.id,
-      );
+      const sessionObjectB = await orchestrator.createSession(activationUserB);
 
       // Requisição para atualizar o username do Usuario 2 para o username do Usuario 1
       const response = await fetch(`${webserver.origin}/api/v1/users/userA`, {
@@ -165,9 +161,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
 
       const activationUser2 = await orchestrator.activateUser(createdUser2);
-      const sessionObject2 = await orchestrator.createSession(
-        activationUser2.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activationUser2);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser2.username}`,
@@ -200,7 +194,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         username: "uniqueUser1",
       });
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/uniqueUser1`,
@@ -240,7 +234,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         email: "uniqueEmail1@example.com",
       });
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser.username}`,
@@ -282,7 +276,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         password: "newPassword1",
       });
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser.username}`,
@@ -343,9 +337,7 @@ describe("PATCH /api/v1/users/[username]", () => {
         "update:user:others",
       ]);
 
-      const privilegedUserSession = await orchestrator.createSession(
-        activationPrivilegedUser.id,
-      );
+      const privilegedUserSession = await orchestrator.createSession(activationPrivilegedUser);
 
       // Criação do Usuário Padrão
       const defaultUser = await orchestrator.createUser();

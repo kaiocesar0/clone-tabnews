@@ -60,8 +60,8 @@ async function createUser(userObject = {}) {
   });
 }
 
-async function createSession(userId) {
-  return await sessions.create(userId);
+async function createSession(userObject) {
+  return await sessions.create(userObject.id);
 }
 
 async function deleteAllEmails() {
