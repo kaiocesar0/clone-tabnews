@@ -337,7 +337,9 @@ describe("PATCH /api/v1/users/[username]", () => {
         "update:user:others",
       ]);
 
-      const privilegedUserSession = await orchestrator.createSession(activationPrivilegedUser);
+      const privilegedUserSession = await orchestrator.createSession(
+        activationPrivilegedUser,
+      );
 
       // Criação do Usuário Padrão
       const defaultUser = await orchestrator.createUser();

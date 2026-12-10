@@ -41,8 +41,8 @@ button:hover {
   max-width: 640px;
   margin: 0 auto;
   padding: 72px 24px 96px;
-  font-family: Georgia, "Times New Roman", "Liberation Serif", "Noto Serif",
-    serif;
+  font-family:
+    Georgia, "Times New Roman", "Liberation Serif", "Noto Serif", serif;
 }
 
 .home__eyebrow {

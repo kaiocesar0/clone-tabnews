@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="home">
@@ -18,7 +20,7 @@ export default function Home() {
         <li>Testes automatizados e TDD de ponta a ponta</li>
       </ul>
       <p className="home__link">
-        <a href="/status">Ver status da API →</a>
+        <Link href="/status">Ver status da API →</Link>
       </p>
     </main>
   );
