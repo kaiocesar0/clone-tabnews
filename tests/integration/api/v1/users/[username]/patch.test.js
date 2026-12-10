@@ -2,6 +2,7 @@ import orchestrator from "../../../../../orchestrator";
 import { version as uuidVersion } from "uuid";
 import user from "models/user.js";
 import password from "models/password.js";
+import webserver from "infra/webserver.js";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -11,13 +12,13 @@ beforeAll(async () => {
 
 describe("PATCH /api/v1/users/[username]", () => {
   describe("Anonymous user", () => {
-    test("With unique 'username'", async () => {
+    test("With unique `username`", async () => {
       await orchestrator.createUser({
         username: "uniqueUserAnonymous1",
       });
 
       const response = await fetch(
-        "http://localhost:3000/api/v1/users/uniqueUserAnonymous1",
+        `${webserver.origin}/api/v1/users/uniqueUserAnonymous1`,
         {
           method: "PATCH",
           headers: {
@@ -44,13 +45,13 @@ describe("PATCH /api/v1/users/[username]", () => {
   });
 
   describe("Default user", () => {
-    test("With nonexistent 'username'", async () => {
+    test("With nonexistent `username`", async () => {
       const createdUser = await orchestrator.createUser();
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
-        "http://localhost:3000/api/v1/users/usuarioInexistente",
+        `${webserver.origin}/api/v1/users/usuarioInexistente`,
         {
           method: "PATCH",
           headers: {
@@ -70,24 +71,22 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
     });
 
-    test("With duplicated 'username'", async () => {
+    test("With duplicated `username`", async () => {
       // Criação do Usuario 1
       const createdUser1 = await orchestrator.createUser({
         username: "user1",
       });
       const activationUser1 = await orchestrator.activateUser(createdUser1);
-      await orchestrator.createSession(activationUser1.id);
+      await orchestrator.createSession(activationUser1);
 
       // Criação do Usuario 2
       const createdUser2 = await orchestrator.createUser({ username: "user2" });
 
       const activationUser2 = await orchestrator.activateUser(createdUser2);
-      const sessionObject2 = await orchestrator.createSession(
-        activationUser2.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activationUser2);
 
       // Requisição para atualizar o username do Usuario 2 para o username do Usuario 1
-      const response = await fetch("http://localhost:3000/api/v1/users/user2", {
+      const response = await fetch(`${webserver.origin}/api/v1/users/user2`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -112,24 +111,22 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
     });
 
-    test("With 'userB' targeting 'userA'", async () => {
+    test("With `userB` targeting `userA`", async () => {
       // Criação do Usuario 1
       const createdUserA = await orchestrator.createUser({
         username: "userA",
       });
       const activationUserA = await orchestrator.activateUser(createdUserA);
-      await orchestrator.createSession(activationUserA.id);
+      await orchestrator.createSession(activationUserA);
 
       // Criação do Usuario 2
       const createdUserB = await orchestrator.createUser({ username: "userB" });
 
       const activationUserB = await orchestrator.activateUser(createdUserB);
-      const sessionObjectB = await orchestrator.createSession(
-        activationUserB.id,
-      );
+      const sessionObjectB = await orchestrator.createSession(activationUserB);
 
       // Requisição para atualizar o username do Usuario 2 para o username do Usuario 1
-      const response = await fetch("http://localhost:3000/api/v1/users/userA", {
+      const response = await fetch(`${webserver.origin}/api/v1/users/userA`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -154,7 +151,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
     });
 
-    test("With duplicated 'email'", async () => {
+    test("With duplicated `email`", async () => {
       const createdUser1 = await orchestrator.createUser({
         email: "email1@example.com",
       });
@@ -164,12 +161,10 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
 
       const activationUser2 = await orchestrator.activateUser(createdUser2);
-      const sessionObject2 = await orchestrator.createSession(
-        activationUser2.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activationUser2);
 
       const response = await fetch(
-        `http://localhost:3000/api/v1/users/${createdUser2.username}`,
+        `${webserver.origin}/api/v1/users/${createdUser2.username}`,
         {
           method: "PATCH",
           headers: {
@@ -194,15 +189,15 @@ describe("PATCH /api/v1/users/[username]", () => {
       });
     });
 
-    test("With unique 'username'", async () => {
+    test("With unique `username`", async () => {
       const createdUser = await orchestrator.createUser({
         username: "uniqueUser1",
       });
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
-        "http://localhost:3000/api/v1/users/uniqueUser1",
+        `${webserver.origin}/api/v1/users/uniqueUser1`,
         {
           method: "PATCH",
           headers: {
@@ -234,15 +229,15 @@ describe("PATCH /api/v1/users/[username]", () => {
       expect(responseBody.updated_at > responseBody.created_at).toBe(true);
     });
 
-    test("With unique 'email'", async () => {
+    test("With unique `email`", async () => {
       const createdUser = await orchestrator.createUser({
         email: "uniqueEmail1@example.com",
       });
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
-        `http://localhost:3000/api/v1/users/${createdUser.username}`,
+        `${webserver.origin}/api/v1/users/${createdUser.username}`,
         {
           method: "PATCH",
           headers: {
@@ -272,16 +267,19 @@ describe("PATCH /api/v1/users/[username]", () => {
       expect(Date.parse(responseBody.updated_at)).not.toBeNaN();
 
       expect(responseBody.updated_at > responseBody.created_at).toBe(true);
+
+      const userInDatabase = await user.findOneByUsername(createdUser.username);
+      expect(userInDatabase.email).toBe("uniqueEmail2@example.com");
     });
-    test("With new 'password'", async () => {
+    test("With new `password`", async () => {
       const createdUser = await orchestrator.createUser({
         password: "newPassword1",
       });
       const activationUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activationUser.id);
+      const sessionObject = await orchestrator.createSession(activationUser);
 
       const response = await fetch(
-        `http://localhost:3000/api/v1/users/${createdUser.username}`,
+        `${webserver.origin}/api/v1/users/${createdUser.username}`,
         {
           method: "PATCH",
           headers: {
@@ -340,7 +338,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       ]);
 
       const privilegedUserSession = await orchestrator.createSession(
-        activationPrivilegedUser.id,
+        activationPrivilegedUser,
       );
 
       // Criação do Usuário Padrão
@@ -348,7 +346,7 @@ describe("PATCH /api/v1/users/[username]", () => {
 
       // Requisição para atualizar o username do Usuário Padrão para o username do Usuário Privilegiado
       const response = await fetch(
-        `http://localhost:3000/api/v1/users/${defaultUser.username}`,
+        `${webserver.origin}/api/v1/users/${defaultUser.username}`,
         {
           method: "PATCH",
           headers: {

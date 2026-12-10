@@ -42,23 +42,25 @@ async function onErrorHandler(error, request, response) {
   response.status(publicErrorObject.statusCode).json(publicErrorObject);
 }
 
-async function setSessionCookie(response, sessionToken) {
+function setSessionCookie(response, sessionToken) {
   const setCookies = cookie.serialize("session_id", sessionToken, {
     path: "/",
     maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
+    sameSite: "lax",
   });
 
   response.setHeader("Set-Cookie", setCookies);
 }
 
-async function clearSessionCookie(response) {
+function clearSessionCookie(response) {
   const setCookies = cookie.serialize("session_id", "invalid", {
     path: "/",
     maxAge: -1,
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
+    sameSite: "lax",
   });
 
   response.setHeader("Set-Cookie", setCookies);
