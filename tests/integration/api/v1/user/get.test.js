@@ -92,6 +92,7 @@ describe("Get /api/v1/user", () => {
         path: "/",
         maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
         httpOnly: true,
+        sameSite: "lax",
       });
 
       jest.useRealTimers();
@@ -127,6 +128,7 @@ describe("Get /api/v1/user", () => {
         maxAge: -1,
         path: "/",
         httpOnly: true,
+        sameSite: "lax",
       });
     });
 
@@ -169,6 +171,7 @@ describe("Get /api/v1/user", () => {
         maxAge: -1,
         path: "/",
         httpOnly: true,
+        sameSite: "lax",
       });
     });
   });

@@ -145,6 +145,7 @@ describe("POST /api/v1/sessions", () => {
         path: "/",
         maxAge: sessions.EXPIRATION_IN_MILLISECONDS / 1000,
         httpOnly: true,
+        sameSite: "lax",
       });
     });
   });
