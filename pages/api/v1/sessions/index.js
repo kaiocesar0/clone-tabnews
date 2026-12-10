@@ -30,7 +30,7 @@ async function postHandler(request, response) {
 
   const newSession = await session.create(authenticatedUser.id);
 
-  await controller.setSessionCookie(response, newSession.token);
+  controller.setSessionCookie(response, newSession.token);
 
   const secureOutputValues = authorization.filterOutput(
     authenticatedUser,
@@ -47,7 +47,7 @@ async function deleteHandler(request, response) {
   const sessionObject = await session.findOneValidByToken(sessionToken);
   const expiredSession = await session.expiredById(sessionObject.id);
 
-  await controller.clearSessionCookie(response);
+  controller.clearSessionCookie(response);
 
   const secureOutputValues = authorization.filterOutput(
     request.context.user,

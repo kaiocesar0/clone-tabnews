@@ -16,7 +16,7 @@ async function getHandler(request, response) {
 
   const sessionObject = await session.findOneValidByToken(sessionToken);
   const renewedSessionObject = await session.renew(sessionObject.id);
-  await controller.setSessionCookie(response, renewedSessionObject.token);
+  controller.setSessionCookie(response, renewedSessionObject.token);
 
   const userFound = await user.findOneById(sessionObject.user_id);
 
