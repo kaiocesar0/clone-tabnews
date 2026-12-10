@@ -131,10 +131,12 @@ describe("POST /api/v1/sessions", () => {
       const expiredAt = new Date(responseBody.expires_at);
       const createdAt = new Date(responseBody.created_at);
 
-      expiredAt.setMilliseconds(0);
-      createdAt.setMilliseconds(0);
-
-      expect(expiredAt - createdAt).toBe(sessions.EXPIRATION_IN_MILLISECONDS);
+      expect(expiredAt - createdAt).toBeGreaterThanOrEqual(
+        sessions.EXPIRATION_IN_MILLISECONDS - 1000,
+      );
+      expect(expiredAt - createdAt).toBeLessThanOrEqual(
+        sessions.EXPIRATION_IN_MILLISECONDS,
+      );
 
       const parsedSetCookie = setCookieParser(response, {
         map: true,
